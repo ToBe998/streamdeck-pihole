@@ -45,6 +45,7 @@ venv.bak/
 .project
 .pydevproject
 .settings/
+.github
 
 # OS
 .DS_Store
@@ -81,11 +82,16 @@ dmypy.json
 
 # Project specific - credentials and private data
 test_credentials.py
+test_connection_local.py
+test_v6_api_local.py
+*_local.py
 config.local.json
 .env
 .env.local
 secrets/
 *.secret
+credentials.txt
+passwords.txt
 
 # Temporary files
 *.tmp

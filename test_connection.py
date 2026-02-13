@@ -2,16 +2,22 @@
 """
 Test script to verify Pi-hole API connectivity before installing the plugin.
 Usage: python test_connection.py
+
+SECURITY WARNING:
+- This file contains placeholder configuration
+- NEVER commit your actual Pi-hole credentials to version control
+- Copy this file to 'test_connection_local.py' for your personal testing
+- The .gitignore file excludes *_local.py files from git
 """
 
 import sys
 import requests
 import json
 
-# Configuration
-PIHOLE_HOST = "192.168.2.142"
-PIHOLE_PORT = 7778  # Change this if your Pi-hole uses a different port
-PIHOLE_API_TOKEN = ""  # Optional: Add your token to test toggle endpoints
+# Configuration - CHANGE THESE TO YOUR PI-HOLE SETTINGS
+PIHOLE_HOST = "192.168.1.100"  # Change to your Pi-hole IP
+PIHOLE_PORT = 80  # Change this if your Pi-hole uses a different port
+PIHOLE_API_TOKEN = ""  # Optional: Add your token to test toggle endpoints (v5 only)
 
 def test_connection():
     """Test basic connectivity to Pi-hole"""

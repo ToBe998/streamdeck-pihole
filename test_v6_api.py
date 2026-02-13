@@ -2,15 +2,22 @@
 """
 Quick test script for Pi-hole v6 API authentication and stats retrieval.
 This will help verify your password works before using the full plugin.
+
+SECURITY WARNING:
+- This file contains placeholder configuration
+- NEVER commit your actual Pi-hole password to version control
+- Copy this file to 'test_v6_api_local.py' for your personal testing
+- The .gitignore file excludes *_local.py files from git
+- Your password is sensitive - treat it like any other credential
 """
 
 import requests
 import json
 import sys
 
-# Configuration - EDIT THESE!
-PIHOLE_HOST = "192.168.2.142"
-PIHOLE_PORT = 7778
+# Configuration - CHANGE THESE TO YOUR PI-HOLE SETTINGS
+PIHOLE_HOST = "192.168.1.100"  # Change to your Pi-hole IP
+PIHOLE_PORT = 80  # Change this if your Pi-hole uses a different port
 PIHOLE_PASSWORD = ""  # Enter your Pi-hole web interface password here
 
 def test_v6_api():

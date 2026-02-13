@@ -6,38 +6,106 @@ import logging
 logger = logging.getLogger(__name__)
 
 class PiHoleAPI:
-    """Service class for interacting with Pi-hole API (supports v5 and v6)"""
+    """
+    Service class for interacting with Pi-hole API (supports v5 and v6)
+    
+    Security Notes:
+    - Uses HTTP by default (unencrypted). For production, consider HTTPS.
+    - API tokens/passwords are stored in memory during operation.
+    - Session tokens for v6 are automatically refreshed on expiry.
+    
+    Attributes:
+        host (str): Pi-hole host address
+        port (int): Pi-hole web interface port
+        api_token (str): API token/password for authentication
+        api_version (str): Detected API version ('v5' or 'v6')
+    """
     
     def __init__(self, host: str, port: int = 80, api_token: Optional[str] = None):
         """
         Initialize Pi-hole API client
         
         Args:
-            host: Pi-hole host address (e.g., "192.168.2.142")
+            host: Pi-hole host address (e.g., "192.168.1.100")
+                  Do not include protocol (http://) or trailing slashes
             port: Pi-hole web interface port (default: 80)
-            api_token: API token for authenticated requests (required for v6)
-        """
-        self.host = host.rstrip('/')
-        self.port = port
-        self.api_token = api_token
-        self.base_url_v5 = f"http://{self.host}:{self.port}/admin/api.php"
-        self.base_url_v6 = f"http://{self.host}:{self.port}/api"
-        self.api_version = None  # Will be detected on first request
-        self.session_id = None
-        self.csrf_token = None
+                  Common custom ports: 8080, 7778
+            api_token: API token for authenticated requests
+                      - For Pi-hole v6: Your admin password
+                      - For Pi-hole v5: API token from Settings → API
+                      - Optional for read-only stats, required for toggle
         
-    def _detect_api_version(self) -> str:
-        """Detect which API version Pi-hole is using"""
+        Security:
+            - Credentials are stored in memory (not encrypted at rest)
+            - HTTP traffic is unencrypted by default
+            - For sensitive environments, use HTTPS and VPN
+        """
+        # I
+        Detect which API version Pi-hole is using
+        
+        Returns:
+            str: 'v6' or 'v5' depending on which API responds
+        
+        Notes:
+            - Tries v6 first (newer)
+            - Falls back to v5 if v6 is not available
+            - Defaults to v6 if both fail (user gets better error messages)
+        """
         # Try v6 first
         try:
-            response = requests.get(f"{self.base_url_v6}/auth", timeout=3)
+            response = requests.get(f"{self.base_url_v6}/info/version", timeout=3)
             if response.status_code != 404:
+                logger.info("Detected Pi-hole v6 API")
                 return "v6"
-        except:
-            pass
+        except requests.exceptions.RequestException as e:
+            logger.debug(f"v6 detection failed: {e}")
         
         # Fall back to v5
+        try
+        Authenticate with Pi-hole v6 API and get session + CSRF token
+        
+        Returns:
+            bool: True if authentication successful, False otherwise
+        
+        Security:
+            - Sends password in JSON body over HTTP (unencrypted)
+            - Session tokens are stored in memory
+            - Tokens automatically expire (handled by Pi-hole)
+        """
+        if not self.api_token:
+            logger.error("Authentication failed: No API token/password provided")
+            return False
+            
         try:
+            response = requests.post(
+                f"{self.base_url_v6}/auth",
+                json={"password": self.api_token},
+                timeout=5
+            )
+            data = response.json()
+            
+            if 'error' in data:
+                logger.error(f"Pi-hole v6 authentication failed: {data['error']}")
+                return False
+                
+            if 'session' in data:
+                self.session_id = data['session']['sid']
+                self.csrf_token = data['session']['csrf']
+                logger.info("Pi-hole v6 authentication successful")
+                return True
+                
+            logger.error(f"Unexpected authentication response: {data}")
+            return False
+            
+        except requests.exceptions.Timeout:
+            logger.error("Authentication request timed out")
+            return False
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Error authenticating with Pi-hole v6: {e}")
+            return False
+        except (json.JSONDecodeError, KeyError) as e:
+            logger.error(f"Error parsing authentication response: {e}")
+            try:
             response = requests.get(f"{self.base_url_v5}?status", timeout=3)
             data = response.json()
             if 'status' in data and not data.get('error'):

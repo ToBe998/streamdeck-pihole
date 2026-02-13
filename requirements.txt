@@ -1,2 +1,18 @@
-requests>=2.28.0
-pillow>=9.0.0
+# Pi-hole StreamDeck Plugin Dependencies
+# Last updated: February 2026
+
+# HTTP requests library
+# Security: Keep updated to latest stable version for security patches
+requests>=2.31.0,<3.0.0
+
+# Image processing library
+# Security: v10.0+ includes security fixes for image parsing
+pillow>=10.0.0,<11.0.0
+
+# Development dependencies (optional, for testing)
+# Uncomment if you want to run tests or development tools
+# pytest>=7.4.0
+# pytest-cov>=4.1.0
+# black>=23.0.0
+# flake8>=6.0.0
+

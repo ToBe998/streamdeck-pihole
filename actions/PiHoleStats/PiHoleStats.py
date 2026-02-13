@@ -103,6 +103,12 @@ class PiHoleStats(ActionBase):
             frequency = queries_data.get('frequency', 0)  # Queries per minute
             percent_blocked = queries_data.get('percent_blocked', 0.0)
             
+            # Debug logging
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.info(f"Pi-hole summary data: {summary}")
+            logger.info(f"Frequency: {frequency}, Percent blocked: {percent_blocked}")
+            
             # Status indicator color
             if status == 'enabled':
                 status_color = '#00ff00'

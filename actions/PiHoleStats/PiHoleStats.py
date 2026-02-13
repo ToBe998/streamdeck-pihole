@@ -57,17 +57,46 @@ class PiHoleStats(ActionBase):
         
         if summary:
             # Create image with stats
-            img = Image.new('RGB', (200, 200), color='#1a1a1a')
+            img = Image.new('RGBA', (200, 200), color=(26, 26, 26, 255))
+            
+            # Load and add Pi-hole logo as background
+            try:
+                logo_path = os.path.join(self.plugin_base.PATH, "assets", "pihole-logo.png")
+                logo = Image.open(logo_path).convert('RGBA')
+                
+                # Resize logo to fit the canvas
+                logo.thumbnail((180, 180), Image.Resampling.LANCZOS)
+                
+                # Create muted version (reduce opacity)
+                muted_logo = Image.new('RGBA', logo.size)
+                for x in range(logo.width):
+                    for y in range(logo.height):
+                        r, g, b, a = logo.getpixel((x, y))
+                        # Reduce opacity to 15% for subtle background
+                        muted_logo.putpixel((x, y), (r, g, b, int(a * 0.15)))
+                
+                # Center the logo
+                logo_x = (200 - logo.width) // 2
+                logo_y = (200 - logo.height) // 2
+                img.paste(muted_logo, (logo_x, logo_y), muted_logo)
+            except Exception as e:
+                # If logo fails to load, continue without it
+                pass
+            
+            # Convert to RGB for drawing
+            img = img.convert('RGB')
             draw = ImageDraw.Draw(img)
             
             try:
                 font_huge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
                 font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
                 font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+                font_tiny = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
             except:
                 font_huge = ImageFont.load_default()
                 font_large = ImageFont.load_default()
                 font_small = ImageFont.load_default()
+                font_tiny = ImageFont.load_default()
             
             # Get queries data
             queries_data = summary.get('queries', {})
@@ -77,27 +106,21 @@ class PiHoleStats(ActionBase):
             # Status indicator color
             if status == 'enabled':
                 status_color = '#00ff00'
-                bg_accent = '#002200'
             else:
                 status_color = '#ff0000'
-                bg_accent = '#220000'
             
-            # Draw background accent
-            draw.rectangle([0, 0, 200, 30], fill=bg_accent)
-            
-            # Draw Pi-hole title
-            draw.text((100, 15), "Pi-hole", fill=status_color, font=font_small, anchor='mm')
-            
-            # Draw frequency (queries per minute)
+            # Draw frequency (queries per minute) with inline label
             y_pos = 75
-            draw.text((100, y_pos), str(int(frequency)), fill='#ffffff', font=font_huge, anchor='mm')
-            y_pos += 30
-            draw.text((100, y_pos), "queries/min", fill='#888888', font=font_small, anchor='mm')
+            # Draw the number
+            num_text = str(int(frequency))
+            draw.text((85, y_pos), num_text, fill='#ffffff', font=font_huge, anchor='rm')
+            # Draw "min" label to the right of the number
+            draw.text((95, y_pos), "min", fill='#888888', font=font_tiny, anchor='lm')
             
             # Draw percentage blocked
-            y_pos = 150
+            y_pos = 140
             draw.text((100, y_pos), f"{percent_blocked:.1f}%", fill='#ff9900', font=font_large, anchor='mm')
-            y_pos += 25
+            y_pos += 30
             draw.text((100, y_pos), "blocked", fill='#888888', font=font_small, anchor='mm')
             
             # Set the image

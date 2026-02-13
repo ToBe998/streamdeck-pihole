@@ -30,7 +30,7 @@ class PiHolePlugin(PluginBase):
         # Register plugin
         self.register(
             plugin_name = "Pi-hole",
-            github_repo = "https://github.com/yourusername/streamdeck-pihole",
+            github_repo = "https://github.com/StreamController/PluginTemplate",
             plugin_version = "1.0.0",
             app_version = "1.1.1-alpha"
         )

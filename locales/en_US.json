@@ -1,0 +1,13 @@
+{
+  "plugin_name": "Pi-hole",
+  "actions": {
+    "stats": {
+      "name": "Pi-hole Stats",
+      "description": "Display Pi-hole statistics"
+    },
+    "toggle": {
+      "name": "Pi-hole Toggle", 
+      "description": "Enable or disable Pi-hole blocking"
+    }
+  }
+}

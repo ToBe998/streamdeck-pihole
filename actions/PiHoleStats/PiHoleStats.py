@@ -52,40 +52,53 @@ class PiHoleStats(ActionBase):
         if not self.api:
             return
             
-        stats = self.api.get_stats()
-        if stats:
+        summary = self.api.get_summary()
+        status = self.api.get_status()
+        
+        if summary:
             # Create image with stats
-            img = Image.new('RGB', (200, 200), color='black')
+            img = Image.new('RGB', (200, 200), color='#1a1a1a')
             draw = ImageDraw.Draw(img)
             
             try:
-                font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
-                font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
+                font_huge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
+                font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
+                font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
             except:
+                font_huge = ImageFont.load_default()
                 font_large = ImageFont.load_default()
                 font_small = ImageFont.load_default()
             
-            # Status color
-            if stats['status'] == 'enabled':
+            # Get queries data
+            queries_data = summary.get('queries', {})
+            frequency = queries_data.get('frequency', 0)  # Queries per minute
+            percent_blocked = queries_data.get('percent_blocked', 0.0)
+            
+            # Status indicator color
+            if status == 'enabled':
                 status_color = '#00ff00'
+                bg_accent = '#002200'
             else:
                 status_color = '#ff0000'
+                bg_accent = '#220000'
             
-            # Draw stats
-            y_pos = 10
-            draw.text((100, y_pos), "Pi-hole", fill='white', font=font_large, anchor='mt')
-            y_pos += 35
+            # Draw background accent
+            draw.rectangle([0, 0, 200, 30], fill=bg_accent)
             
-            draw.text((100, y_pos), f"Status: {stats['status']}", fill=status_color, font=font_small, anchor='mt')
+            # Draw Pi-hole title
+            draw.text((100, 15), "Pi-hole", fill=status_color, font=font_small, anchor='mm')
+            
+            # Draw frequency (queries per minute)
+            y_pos = 75
+            draw.text((100, y_pos), str(int(frequency)), fill='#ffffff', font=font_huge, anchor='mm')
+            y_pos += 30
+            draw.text((100, y_pos), "queries/min", fill='#888888', font=font_small, anchor='mm')
+            
+            # Draw percentage blocked
+            y_pos = 150
+            draw.text((100, y_pos), f"{percent_blocked:.1f}%", fill='#ff9900', font=font_large, anchor='mm')
             y_pos += 25
-            
-            draw.text((100, y_pos), f"{stats['blocked_today']:,} blocked", fill='white', font=font_small, anchor='mt')
-            y_pos += 25
-            
-            draw.text((100, y_pos), f"{stats['percent_blocked']:.1f}%", fill='#ff9900', font=font_large, anchor='mt')
-            y_pos += 35
-            
-            draw.text((100, y_pos), f"{stats['queries_today']:,} queries", fill='#888888', font=font_small, anchor='mt')
+            draw.text((100, y_pos), "blocked", fill='#888888', font=font_small, anchor='mm')
             
             # Set the image
             self.set_media(image=img)

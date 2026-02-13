@@ -117,11 +117,13 @@ class PiHoleStats(ActionBase):
             
             # Draw frequency (queries per minute) with inline label
             y_pos = 75
-            # Draw the number
+            # Draw the number centered
             num_text = str(int(frequency))
-            draw.text((85, y_pos), num_text, fill='#ffffff', font=font_huge, anchor='rm')
-            # Draw "min" label to the right of the number
-            draw.text((95, y_pos), "min", fill='#888888', font=font_tiny, anchor='lm')
+            draw.text((100, y_pos), num_text, fill='#ffffff', font=font_huge, anchor='mm')
+            # Calculate where the number ends and draw "min" label to its right
+            bbox = draw.textbbox((100, y_pos), num_text, font=font_huge, anchor='mm')
+            min_x = bbox[2] + 5  # 5 pixels spacing after the number
+            draw.text((min_x, y_pos), "min", fill='#888888', font=font_tiny, anchor='lm')
             
             # Draw percentage blocked
             y_pos = 140
